@@ -1,0 +1,9 @@
+{
+  "appId": "com.uniebit.ets2buttonbox",
+  "appName": "ETS2 Button Box",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  }
+}

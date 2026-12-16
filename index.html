@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ETS2 Button Box Bağlantı</title>
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body {
+            background: #0f1115; color: #f8fafc; min-height: 100vh;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px;
+        }
+        .card {
+            background: #181b21; border: 1px solid #2a303c; border-radius: 18px;
+            padding: 24px; width: 100%; max-width: 400px; text-align: center;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+        }
+        .logo { font-size: 2.5rem; color: #f59e0b; margin-bottom: 10px; }
+        h1 { font-size: 1.3rem; margin-bottom: 6px; }
+        p { font-size: 0.85rem; color: #94a3b8; margin-bottom: 20px; line-height: 1.4; }
+        
+        .btn {
+            width: 100%; padding: 14px; border-radius: 12px; border: none; font-size: 1rem;
+            font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center;
+            gap: 10px; margin-bottom: 12px; transition: 0.15s;
+        }
+        .btn-primary { background: #f59e0b; color: #000; }
+        .btn-primary:active { transform: scale(0.97); }
+        .btn-secondary { background: #262c36; color: #fff; border: 1px solid #374151; }
+
+        .input-group { display: flex; gap: 8px; margin-top: 10px; }
+        input {
+            flex: 1; background: #111318; border: 1px solid #333b48; color: #fff;
+            padding: 12px; border-radius: 10px; font-size: 0.95rem; outline: none;
+        }
+        input:focus { border-color: #f59e0b; }
+
+        #qr-reader { width: 100%; border-radius: 12px; overflow: hidden; margin-bottom: 14px; display: none; }
+        .saved-box {
+            margin-top: 16px; padding-top: 14px; border-top: 1px solid #262c36;
+            display: none; flex-direction: column; gap: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <div class="logo"><i class="fa-solid fa-truck-fast"></i></div>
+    <h1>ETS2 Pro Button Box</h1>
+    <p>Bilgisayardaki sunucu terminalinde çıkan QR kodu okutun veya yerel IP adresini girin.</p>
+
+    <div id="qr-reader"></div>
+
+    <button class="btn btn-primary" id="scan-btn" onclick="startQRScanner()">
+        <i class="fa-solid fa-qrcode"></i> QR Kod Okut ve Bağlan
+    </button>
+
+    <div class="input-group">
+        <input type="text" id="server-url" placeholder="http://192.168.1.X:3000">
+        <button class="btn btn-secondary" style="width:auto; margin:0; padding:0 18px;" onclick="connectManual()">
+            Git
+        </button>
+    </div>
+
+    <div class="saved-box" id="saved-box">
+        <span style="font-size:0.75rem; color:#94a3b8;">Son Bağlanılan Sunucu:</span>
+        <button class="btn btn-secondary" id="last-url-btn" onclick="connectLast()"></button>
+    </div>
+</div>
+
+<script>
+    const lastUrl = localStorage.getItem('ets2_last_server');
+    if (lastUrl) {
+        document.getElementById('saved-box').style.display = 'flex';
+        document.getElementById('last-url-btn').innerHTML = `<i class="fa-solid fa-bolt" style="color:#10b981;"></i> ${lastUrl}`;
+        document.getElementById('server-url').value = lastUrl;
+    }
+
+    function goToServer(url) {
+        let cleanUrl = url.trim();
+        if (!cleanUrl.startsWith('http://') && !cleanUrl.startsWith('https://')) {
+            cleanUrl = 'http://' + cleanUrl;
+        }
+        localStorage.setItem('ets2_last_server', cleanUrl);
+        window.location.href = cleanUrl;
+    }
+
+    function connectManual() {
+        const val = document.getElementById('server-url').value;
+        if (!val) return alert('Lütfen PC sunucu adresini girin (Örn: http://192.168.1.35:3000)');
+        goToServer(val);
+    }
+
+    function connectLast() {
+        if (lastUrl) goToServer(lastUrl);
+    }
+
+    let html5QrCode;
+    function startQRScanner() {
+        const readerEl = document.getElementById('qr-reader');
+        readerEl.style.display = 'block';
+        document.getElementById('scan-btn').style.display = 'none';
+
+        html5QrCode = new Html5Qrcode("qr-reader");
+        html5QrCode.start(
+            { facingMode: "environment" },
+            { fps: 10, qrbox: { width: 220, height: 220 } },
+            (decodedText) => {
+                html5QrCode.stop().then(() => {
+                    goToServer(decodedText);
+                });
+            },
+            (errorMessage) => {}
+        ).catch((err) => {
+            alert("Kamera açılamadı: " + err + "\nLütfen IP adresini elle girin.");
+            readerEl.style.display = 'none';
+            document.getElementById('scan-btn').style.display = 'flex';
+        });
+    }
+</script>
+</body>
+</html>

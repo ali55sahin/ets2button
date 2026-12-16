@@ -1,0 +1,13 @@
+{
+  "name": "ets2-pro-buttonbox-app",
+  "version": "1.0.0",
+  "description": "ETS2 Pro Button Box Android APK (Capacitor + GitHub Actions)",
+  "scripts": {
+    "cap:sync": "npx cap sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.0.0",
+    "@capacitor/cli": "^6.0.0",
+    "@capacitor/core": "^6.0.0"
+  }
+}
